@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Emergency Response Center (SERC) - Mini OS GUI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <span class="pulse-indicator"></span>
+                <h1>Smart Emergency Response Center (SERC)</h1>
+                <span class="badge">Mini-OS Dashboard</span>
+            </div>
+            
+            <div class="system-controls">
+                <div class="stat-pill">
+                    <span class="label">Clock Tick:</span>
+                    <span id="clock-tick" class="value">0</span>
+                </div>
+                <button id="btn-play" class="btn btn-success">▶ Play</button>
+                <button id="btn-step" class="btn btn-secondary">⏯ Step</button>
+                <button id="btn-reset" class="btn btn-danger">↺ Reset</button>
+            </div>
+        </header>
+
+        <!-- Configuration Bar -->
+        <section class="config-bar card">
+            <div class="config-item">
+                <label for="select-scheduler">CPU Scheduler:</label>
+                <select id="select-scheduler">
+                    <option value="0">First Come First Serve (FCFS)</option>
+                    <option value="1">Shortest Job First (SJF Preemptive)</option>
+                    <option value="2">Priority Scheduling (Preemptive)</option>
+                    <option value="3">Round Robin (RR)</option>
+                </select>
+            </div>
+            <div id="quantum-container" class="config-item" style="display: none;">
+                <label for="input-quantum">Time Quantum (ticks):</label>
+                <input type="number" id="input-quantum" min="1" max="10" value="2" style="width: 60px;">
+            </div>
+            <div class="config-item">
+                <label for="select-memory">Memory Allocation Policy:</label>
+                <select id="select-memory">
+                    <option value="0">First Fit</option>
+                    <option value="1">Best Fit</option>
+                    <option value="2">Worst Fit</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <main class="grid-layout">
+            
+            <!-- Left Panel: Creator and Controllers -->
+            <div class="grid-left">
+                <!-- Task Creator -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Spawn Emergency Task</h2>
+                    </div>
+                    <form id="form-create-process">
+                        <div class="form-group">
+                            <label for="task-name">Task Type / Name:</label>
+                            <select id="task-name">
+                                <option value="Ambulance Dispatch">Ambulance Dispatch</option>
+                                <option value="Fire Suppression">Fire Suppression</option>
+                                <option value="Police Coordination">Police Coordination</option>
+                                <option value="Rescue Operations">Rescue Operations</option>
+                                <option value="Traffic Control">Traffic Control</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="task-priority">Emergency Priority (1-5):</label>
+                                <input type="number" id="task-priority" min="1" max="5" value="2" required>
+                                <small>1 = Highest, 5 = Lowest</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="task-burst">CPU Burst Time (ticks):</label>
+                                <input type="number" id="task-burst" min="1" max="30" value="8" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-memory">Memory Size Needed (KB):</label>
+                            <input type="number" id="task-memory" min="16" max="512" step="16" value="128" required>
+                        </div>
+                        
+                        <div class="divider">Max Resource Claim</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="task-res0">Ambulances:</label>
+                                <input type="number" id="task-res0" min="0" max="10" value="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="task-res1">Fire Trucks:</label>
+                                <input type="number" id="task-res1" min="0" max="5" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="task-res2">Police Cars:</label>
+                                <input type="number" id="task-res2" min="0" max="8" value="1">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block">Dispatch Emergency Process</button>
+                    </form>
+                </div>
+
+                <!-- Resource Requests -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Request Resources (Banker's Check)</h2>
+                    </div>
+                    <form id="form-request-resources">
+                        <div class="form-group">
+                            <label for="req-pid">For Process (PID):</label>
+                            <select id="req-pid">
+                                <option value="">-- No Active Processes --</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="req-res0">Ambulances:</label>
+                                <input type="number" id="req-res0" min="0" max="5" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="req-res1">Fire Trucks:</label>
+                                <input type="number" id="req-res1" min="0" max="5" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="req-res2">Police Cars:</label>
+                                <input type="number" id="req-res2" min="0" max="5" value="0">
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 10px;">
+                            <button type="button" id="btn-request-safe" class="btn btn-info" style="flex: 1; margin-right: 5px;">Verify Safety</button>
+                            <button type="button" id="btn-request-force" class="btn btn-warning" style="flex: 1; margin-left: 5px;" title="Inject allocation without Banker's safety check to simulate deadlocks">Force Allocate</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: State Boards -->
+            <div class="grid-right">
+                
+                <!-- Metrics and Performance -->
+                <div class="metrics-row">
+                    <div class="metric-card card">
+                        <span class="metric-title">CPU Utilization</span>
+                        <div class="metric-value-container">
+                            <span id="metric-cpu" class="metric-number">0.0%</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <span class="metric-title">Avg Wait Time</span>
+                        <div class="metric-value-container">
+                            <span id="metric-wait" class="metric-number">0.0s</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <span class="metric-title">Avg Turnaround Time</span>
+                        <div class="metric-value-container">
+                            <span id="metric-turnaround" class="metric-number">0.0s</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <span class="metric-title">Memory Allocation</span>
+                        <div class="metric-value-container">
+                            <span id="metric-memory" class="metric-number">0 / 1024 KB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Process Board -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Process Table & Process Control Blocks (PCBs)</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="process-table">
+                            <thead>
+                                <tr>
+                                    <th>PID</th>
+                                    <th>Task Type</th>
+                                    <th>State</th>
+                                    <th>Priority</th>
+                                    <th>Burst/Rem</th>
+                                    <th>Mem Offset</th>
+                                    <th>Allocated Res</th>
+                                    <th>Requested Res</th>
+                                    <th>Wait/TAT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Memory Visualizer -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Physical Memory Space Map (1024 KB)</h2>
+                        <span id="memory-frag-badge" class="badge">Fragmentation: 0.0%</span>
+                    </div>
+                    <div class="memory-map-container">
+                        <div id="memory-bar" class="memory-bar">
+                            <!-- Slices loaded dynamically -->
+                        </div>
+                    </div>
+                    <div class="memory-legend">
+                        <span class="legend-item"><span class="legend-box free"></span> Free Space</span>
+                        <span class="legend-item"><span class="legend-box admitted"></span> Admitted Process</span>
+                        <span class="legend-item"><span class="legend-box running"></span> Active Executing</span>
+                    </div>
+                </div>
+
+                <!-- Banker's Algorithm & Resource Visualizer -->
+                <div class="grid-sub-split">
+                    <!-- Resource Gauges -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Emergency Resource Pools</h2>
+                        </div>
+                        <div class="resource-gauges">
+                            <div class="gauge-container">
+                                <span class="gauge-label">Ambulances</span>
+                                <div class="gauge-bar">
+                                    <div id="gauge-amb" class="gauge-fill bg-cyan" style="width: 100%;"></div>
+                                </div>
+                                <span id="gauge-amb-text" class="gauge-text">10 / 10 available</span>
+                            </div>
+                            <div class="gauge-container">
+                                <span class="gauge-label">Fire Trucks</span>
+                                <div class="gauge-bar">
+                                    <div id="gauge-fire" class="gauge-fill bg-orange" style="width: 100%;"></div>
+                                </div>
+                                <span id="gauge-fire-text" class="gauge-text">5 / 5 available</span>
+                            </div>
+                            <div class="gauge-container">
+                                <span class="gauge-label">Police Cars</span>
+                                <div class="gauge-bar">
+                                    <div id="gauge-police" class="gauge-fill bg-purple" style="width: 100%;"></div>
+                                </div>
+                                <span id="gauge-police-text" class="gauge-text">8 / 8 available</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Safety Sequence -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Banker's Safety Check</h2>
+                        </div>
+                        <div id="safety-status-card" class="safety-box safe">
+                            <div class="safety-indicator">
+                                <span class="status-dot"></span>
+                                <span id="safety-title" class="status-title">System Status: SAFE</span>
+                            </div>
+                            <div class="safety-details">
+                                <span class="label">Execution Sequence:</span>
+                                <span id="safety-sequence" class="sequence-list">1 -> 2 -> 3</span>
+                            </div>
+                        </div>
+                        <div class="deadlock-checker-box">
+                            <button id="btn-detect-deadlock" class="btn btn-secondary btn-block">Run Deadlock Detection</button>
+                            <div id="deadlock-detect-result" class="deadlock-alert" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lower Section: Logs and IPC -->
+                <div class="grid-sub-split">
+                    <!-- Event Console Log -->
+                    <div class="card" style="flex: 2;">
+                        <div class="card-header">
+                            <h2>File System Logs (system_log.txt)</h2>
+                            <button id="btn-clear-log" class="btn btn-mini">Clear Log</button>
+                        </div>
+                        <pre id="console-logs" class="console-box">Loading logs...</pre>
+                    </div>
+
+                    <!-- IPC Messenger -->
+                    <div class="card" style="flex: 1.2;">
+                        <div class="card-header">
+                            <h2>IPC Message Bus</h2>
+                        </div>
+                        <div id="ipc-container" class="ipc-messages-list">
+                            <!-- Messages loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+    <!-- Load app AFTER DOM is built -->
+    <script src="/app.js"></script>
+</body>
+</html>
